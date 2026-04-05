@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gym App</title>
+</head>
+<body>
+
+<h2>Add Member</h2>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="phone" placeholder="Phone"><br><br>
+<input id="plan" placeholder="Plan"><br><br>
+<input id="expiry" placeholder="Expiry Date"><br><br>
+
+<button onclick="addMember()">Add Member</button>
+
+<h2>Members List</h2>
+<ul id="members"></ul>
+
+<script>
+async function addMember() {
+  const data = {
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    plan: document.getElementById("plan").value,
+    expiryDate: document.getElementById("expiry").value
+  };
+
+  await fetch("http://localhost:5000/add-member", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  alert("Member Added!");
+  loadMembers();
+}
+
+async function loadMembers() {
+  const res = await fetch("http://localhost:5000/members");
+  const data = await res.json();
+
+  const list = document.getElementById("members");
+  list.innerHTML = "";
+
+  data.forEach(m => {
+    const li = document.createElement("li");
+    li.innerText = `${m.name} - ${m.plan} - Expiry: ${m.expiryDate}`;
+    list.appendChild(li);
+  });
+}
+
+loadMembers();
+</script>
+
+</body>
+</html>
